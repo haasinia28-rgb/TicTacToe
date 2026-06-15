@@ -1,0 +1,96 @@
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+const resetBtn = document.getElementById("reset");
+
+let currentPlayer = "X";
+let board = ["","","","","","","","",""];
+let gameActive = true;
+
+const winPatterns = [
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
+    [0,4,8],
+    [2,4,6]
+];
+
+function getPlayerName(symbol)
+{
+    const p1 = document.getElementById("player1").value || "Player 1";
+    const p2 = document.getElementById("player2").value || "Player 2";
+
+    return symbol === "X" ? p1 : p2;
+}
+
+cells.forEach((cell,index)=>
+{
+    cell.addEventListener("click",()=>
+    {
+        if(board[index]!=="" || !gameActive)
+            return;
+
+        board[index]=currentPlayer;
+        cell.textContent=currentPlayer;
+
+        if(checkWinner())
+        {
+            statusText.textContent =
+            getPlayerName(currentPlayer)+" Wins!";
+            gameActive=false;
+            return;
+        }
+
+        if(!board.includes(""))
+        {
+            statusText.textContent="Match Draw!";
+            gameActive=false;
+            return;
+        }
+
+        currentPlayer =
+        currentPlayer==="X" ? "O" : "X";
+
+        statusText.textContent =
+        getPlayerName(currentPlayer)
+        +" ("+currentPlayer+") Turn";
+    });
+});
+
+function checkWinner()
+{
+    for(let pattern of winPatterns)
+    {
+        let a=pattern[0];
+        let b=pattern[1];
+        let c=pattern[2];
+
+        if(
+            board[a] &&
+            board[a]===board[b] &&
+            board[a]===board[c]
+        )
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+resetBtn.addEventListener("click",resetGame);
+
+function resetGame()
+{
+    board=["","","","","","","","",""];
+    currentPlayer="X";
+    gameActive=true;
+
+    cells.forEach(cell=>
+    {
+        cell.textContent="";
+    });
+
+    statusText.textContent="Player X Turn";
+}
